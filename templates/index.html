@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Global Chat Room</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="chat-container">
+
+    <div class="header">
+        💬 Global Chat Room
+    </div>
+
+    <div id="messages"></div>
+
+    <div class="input-area">
+        <input id="username" placeholder="Your Name">
+        <input id="messageInput" placeholder="Type a message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+</div>
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+
+<script>
+const socket = io();
+
+function sendMessage() {
+
+    const username = document.getElementById("username").value || "Anonymous";
+    const message = document.getElementById("messageInput").value;
+
+    if(message.trim() === "") return;
+
+    socket.send({
+        username: username,
+        message: message
+    });
+
+    document.getElementById("messageInput").value = "";
+}
+
+socket.on('message', function(data) {
+
+    const messages = document.getElementById("messages");
+
+    const div = document.createElement("div");
+
+    div.className = "message";
+
+    div.innerHTML =
+        "<b>" + data.username + "</b><br>" +
+        data.message;
+
+    messages.appendChild(div);
+
+    messages.scrollTop = messages.scrollHeight;
+});
+
+document.getElementById("messageInput")
+.addEventListener("keypress", function(e){
+
+    if(e.key === "Enter"){
+        sendMessage();
+    }
+
+});
+</script>
+
+</body>
+</html>
